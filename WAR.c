@@ -1,56 +1,146 @@
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
+#include <time.h>
 
+// Definição da struct Territorio
+
+typedef struct {
+    char nome[30];
+    char cor[10];
+    int tropas;
+} Territorio;
+
+
+// Função para cadastrar os territórios dinamicamente
+
+void cadastrarTerritorios(Territorio* mapa, int qtd) {
+    for (int i = 0; i < qtd; i++) {
+        printf("\nCadastro do Territorio %d:\n", i + 1);
+
+        printf("Nome: ");
+        fgets(mapa[i].nome, sizeof(mapa[i].nome), stdin);
+        mapa[i].nome[strcspn(mapa[i].nome, "\n")] = '\0';
+
+        printf("Cor do exército: ");
+        fgets(mapa[i].cor, sizeof(mapa[i].cor), stdin);
+        mapa[i].cor[strcspn(mapa[i].cor, "\n")] = '\0';
+
+        printf("Número de tropas: ");
+        scanf("%d", &mapa[i].tropas);
+        getchar(); // limpar buffer do teclado
+    }
+}
+
+
+// Exibir todos os territórios
+
+void mostrarTerritorios(Territorio* mapa, int qtd) {
+    printf("\n======= Territórios no mapa =======\n");
+    for (int i = 0; i < qtd; i++) {
+        printf("\n(%d) %s\n", i, mapa[i].nome);
+        printf("Cor: %s\n", mapa[i].cor);
+        printf("Tropas: %d\n", mapa[i].tropas);
+    }
+}
+
+
+// Função de ataque entre dois territórios
+
+void atacar(Territorio* atacante, Territorio* defensor) {
+    printf("\n\n===== SIMULAÇÃO DE ATAQUE =====\n");
+    printf("%s (%s) está atacando %s (%s)!\n",
+        atacante->nome, atacante->cor,
+        defensor->nome, defensor->cor);
+
+    int dadoA = rand() % 6 + 1;
+    int dadoD = rand() % 6 + 1;
+
+    printf("\nDado do atacante: %d", dadoA);
+    printf("\nDado do defensor: %d\n", dadoD);
+
+    if (dadoA > dadoD) {
+        printf("\nO atacante venceu!\n");
+
+        // Atualiza domínio e tropas do defensor
+        strcpy(defensor->cor, atacante->cor);
+        defensor->tropas = atacante->tropas / 2;
+
+        printf("\nO território %s agora pertence à cor %s e ficou com %d tropas.\n",
+            defensor->nome, defensor->cor, defensor->tropas);
+
+    } else {
+        printf("\nO defensor resistiu ao ataque!\n");
+        if (atacante->tropas > 0)
+            atacante->tropas--;
+
+        printf("O atacante perdeu 1 tropa e agora possui %d tropas.\n",
+            atacante->tropas);
+    }
+}
+
+
+// Liberação da memória alocada
+
+void liberarMemoria(Territorio* mapa) {
+    free(mapa);
+}
+
+
+// Programa principal
 
 int main() {
-    struct Territorio{
-   char  nome [30];
-   
-   char cor [10];
+    srand(time(NULL)); // garante aleatoriedade real
 
-   int tropas;
-    
-};
+    int qtd;
+    printf("Quantos territórios deseja cadastrar? ");
+    scanf("%d", &qtd);
+    getchar(); // limpar buffer
 
-#define MAX_TERRITORIOS 5  // Definindo que serão 5 territórios
+    // Alocação dinâmica do vetor de territórios
+    Territorio* mapa = (Territorio*)calloc(qtd, sizeof(Territorio));
 
-// Declarando um vetor de structs do tipo Territorio
-struct Territorio territórios[MAX_TERRITORIOS];
-
- for (int i = 0; i < MAX_TERRITORIOS; i++) {
-        printf("Cadastro do Territorio %d:\n", i + 1);  // Exibe qual território está sendo cadastrado
-
-        // Entrada do nome do território
-        printf("Nome do território: ");
-        fgets(territórios[i].nome, sizeof(territórios[i].nome), stdin);  // Usamos fgets para evitar problemas com scanf
-        // Remover o '\n' no final do nome, caso exista
-        if (territórios[i].nome[strlen(territórios[i].nome) - 1] == '\n') {
-            territórios[i].nome[strlen(territórios[i].nome) - 1] = '\0';
-        }
-
-        // Entrada da cor do exército
-        printf("Cor do exército: ");
-        fgets(territórios[i].cor, sizeof(territórios[i].cor), stdin);
-        // Remover o '\n' da cor, se necessário
-        if (territórios[i].cor[strlen(territórios[i].cor) - 1] == '\n') {
-            territórios[i].cor[strlen(territórios[i].cor) - 1] = '\0';
-        }
-
-        // Entrada do número de tropas
-        printf("Número de tropas: ");
-        scanf("%d", &territórios[i].tropas);
-        getchar();  // Consumir o '\n' restante da entrada do número de tropas
+    if (mapa == NULL) {
+        printf("Erro ao alocar memória!\n");
+        return 1;
     }
 
-    // Exibição dos dados
-    printf("\nDados cadastrados:\n");
-    for (int i = 0; i < MAX_TERRITORIOS; i++) {
-        printf("\nTerritório %d:\n", i + 1);
-        printf("Nome: %s\n", territórios[i].nome);
-        printf("Cor do exército: %s\n", territórios[i].cor);
-        printf("Número de tropas: %d\n", territórios[i].tropas);
+    // Cadastro inicial
+    cadastrarTerritorios(mapa, qtd);
+
+    // Escolha do ataque
+    printf("\n--- Escolha do ataque ---\n");
+    mostrarTerritorios(mapa, qtd);
+
+    int a, d;
+    printf("\nEscolha o ID do território atacante: ");
+    scanf("%d", &a);
+
+    printf("Escolha o ID do território defensor: ");
+    scanf("%d", &d);
+
+    // Validações
+    if (a < 0 || a >= qtd || d < 0 || d >= qtd) {
+        printf("\nIDs inválidos!\n");
+        liberarMemoria(mapa);
+        return 1;
     }
+
+    if (strcmp(mapa[a].cor, mapa[d].cor) == 0) {
+        printf("\nUm território não pode atacar um aliado!\n");
+        liberarMemoria(mapa);
+        return 1;
+    }
+
+    // Realiza o ataque
+    atacar(&mapa[a], &mapa[d]);
+
+    // Exibir mapa atualizado
+    printf("\n--- Mapa após o ataque ---\n");
+    mostrarTerritorios(mapa, qtd);
+
+    // Liberação da memória
+    liberarMemoria(mapa);
 
     return 0;
-
 }
