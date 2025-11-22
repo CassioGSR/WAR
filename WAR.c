@@ -16,15 +16,15 @@ void cadastrarTerritorios(Territorio* mapa, int qtd) {
         printf("\nCadastro do Territorio %d:\n", i + 1);
         printf("Nome: ");
         fgets(mapa[i].nome, sizeof(mapa[i].nome), stdin);
-        mapa[i].nome[strcspn(mapa[i].nome, "\n")] = '\0';
+        mapa[i].nome[strcspn(mapa[i].nome, "\n")] = '\0';  // Remover o '\n' do nome
 
         printf("Cor do exército: ");
         fgets(mapa[i].cor, sizeof(mapa[i].cor), stdin);
-        mapa[i].cor[strcspn(mapa[i].cor, "\n")] = '\0';
+        mapa[i].cor[strcspn(mapa[i].cor, "\n")] = '\0';  // Remover o '\n' da cor
 
         printf("Número de tropas: ");
         scanf("%d", &mapa[i].tropas);
-        getchar(); // limpar buffer do teclado
+        getchar(); // limpar buffer do teclado (remover '\n' residual)
     }
 }
 
@@ -98,6 +98,12 @@ int verificarMissao(char* missao, Territorio* mapa, int qtd) {
 void liberarMemoria(Territorio* mapa, char* missao) {
     free(mapa);
     free(missao);
+}
+
+// Função para pausar a execução até o usuário pressionar uma tecla (para Windows)
+void pausar() {
+    printf("\nPressione Enter para continuar...");
+    getchar(); // Espera pela tecla Enter
 }
 
 // Programa principal
@@ -182,6 +188,9 @@ int main() {
 
     // Liberação da memória
     liberarMemoria(mapa, missao);
+
+    // Pausa no final (somente Windows)
+    system("pause");
 
     return 0;
 }
